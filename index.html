@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Погода</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="app">
+
+    <header class="topbar">
+        <h1 class="logo">Погода</h1>
+        <button class="btn btn-ghost" id="refresh-btn" type="button">
+            <span class="btn-icon" aria-hidden="true">↻</span> Обновить
+        </button>
+    </header>
+    <nav class="cities" id="cities" aria-label="Города">
+        <button class="chip is-active" type="button">Текущее местоположение</button>
+        <button class="chip" type="button">Москва <span class="chip-remove" aria-label="Удалить">×</span></button>
+        <button class="chip" type="button">Париж <span class="chip-remove" aria-label="Удалить">×</span></button>
+        <button class="chip chip-add" id="add-city-btn" type="button">+ Добавить город</button>
+    </nav>
+
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
