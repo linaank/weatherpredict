@@ -21,6 +21,60 @@
         <button class="chip" type="button">Париж <span class="chip-remove" aria-label="Удалить">×</span></button>
         <button class="chip chip-add" id="add-city-btn" type="button">+ Добавить город</button>
     </nav>
+    <main class="weather" id="weather" data-state="success">
+
+        <section class="state state-loading" aria-live="polite">
+            <div class="skeleton skeleton-main"></div>
+            <div class="skeleton-row">
+                <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
+            </div>
+        </section>
+        <section class="state state-error" role="alert">
+            <p class="state-emoji" aria-hidden="true">☁️</p>
+            <p class="state-title">Не удалось загрузить погоду</p>
+            <p class="state-text" id="error-text">Проверьте соединение и попробуйте ещё раз.</p>
+            <button class="btn btn-primary" id="retry-btn" type="button">Повторить</button>
+        </section>
+        <section class="state state-success">
+            <article class="today card">
+                <div class="today-icon" aria-hidden="true">⛅</div>
+                <div class="today-info">
+                    <p class="today-label">Сегодня</p>
+                    <p class="today-temp">8°</p>
+                    <p class="today-desc">Переменная облачность</p>
+                </div>
+                <dl class="today-meta">
+                    <div><dt>Ветер</dt><dd>4 м/с</dd></div>
+                    <div><dt>Влажность</dt><dd>68%</dd></div>
+                </dl>
+            </article>
+
+            <ul class="forecast">
+                <li class="card day">
+                    <p class="day-name">Завтра</p>
+                    <p class="day-icon" aria-hidden="true">🌧️</p>
+                    <p class="day-temp"><strong>9°</strong> <span>5°</span></p>
+                </li>
+                <li class="card day">
+                    <p class="day-name">Ср</p>
+                    <p class="day-icon" aria-hidden="true">☀️</p>
+                    <p class="day-temp"><strong>14°</strong> <span>7°</span></p>
+                </li>
+                <li class="card day">
+                    <p class="day-name">Чт</p>
+                    <p class="day-icon" aria-hidden="true">☁️</p>
+                    <p class="day-temp"><strong>11°</strong> <span>6°</span></p>
+                </li>
+            </ul>
+        </section>
+        <section class="state state-empty">
+            <p class="state-emoji" aria-hidden="true">🌤️</p>
+            <p class="state-title">Добавьте город</p>
+            <p class="state-text">Доступ к геопозиции отсутствует - введите город вручную.</p>
+            <button class="btn btn-primary" type="button" data-open-modal>Добавить город</button>
+        </section>
+
+    </main>
 
 </div>
 
