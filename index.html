@@ -12,7 +12,7 @@
     <header class="topbar">
         <h1 class="logo">Погода</h1>
         <button class="btn btn-ghost" id="refresh-btn" type="button">
-            <span class="btn-icon" aria-hidden="true">↻</span> Обновить
+            <span class="btn-icon" aria-hidden="true"></span> Обновить
         </button>
     </header>
     <nav class="cities" id="cities" aria-label="Города">
@@ -77,6 +77,27 @@
     </main>
 
 </div>
+
+<dialog class="modal" id="city-modal">
+    <form class="modal-form" id="city-form" method="dialog" novalidate>
+        <h2 class="modal-title">Новый город</h2>
+
+        <div class="field">
+            <label for="city-input">Название города</label>
+            <input id="city-input" type="text" autocomplete="off" placeholder="Например, Мурманск">
+            <ul class="suggest" id="suggest" role="listbox" hidden>
+                <li role="option">Мурманск</li>
+                <li role="option">Полярные Зори</li>
+            </ul>
+            <p class="field-error" id="city-error" role="alert" hidden>Такого города не нашли</p>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn btn-ghost" id="cancel-btn" type="button">Отмена</button>
+            <button class="btn btn-primary" type="submit">Добавить</button>
+        </div>
+    </form>
+</dialog>
 
 <script src="script.js"></script>
 </body>
