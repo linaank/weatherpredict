@@ -54,3 +54,47 @@ function allPlaces() {
     return [state.main, ...state.cities].filter(Boolean);}
 function getPlace(id) {
     return allPlaces().find((place) => place.id === id);}
+
+async function fetchJson(url) {
+    const response = await fetch(url);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    return response.json();
+}
+
+async function getWeather(place) {
+    const params = new URLSearchParams({
+        latitude: place.lat,
+        longitude: place.lon,
+        current: 'temperature_2m,relative_humidity_2m,wind_speed_10m,weather_code',
+        daily: 'weather_code,temperature_2m_max,temperature_2m_min',
+        timezone: 'auto',
+        forecast_days: '4',
+        wind_speed_unit: 'ms',
+    });
+    return fetchJson(`${FORECAST_URL}?${params}`);
+}
+
+async function searchCities(query, count = 5) {
+    const params = new URLSearchParams({ name: query, count, language: 'ru', format: 'json' });
+    const data = await fetchJson(`${GEO_URL}?${params}`);
+    return (data.results || []).map((item) => ({
+        name: item.name,
+        lat: item.latitude,
+        lon: item.longitude,
+        label: [item.name, item.admin1, item.country].filter(Boolean).join(', '),
+    }));
+}
+
+function requestGeolocation() {
+    return new Promise((resolve, reject) => {
+        if (!('geolocation' in navigator)) {
+            reject(new Error('Геолокация не поддерживается'));
+            return;
+        }
+        navigator.geolocation.getCurrentPosition(
+            (position) => resolve(position.coords),
+            reject,
+            { timeout: 10000 }
+        );
+    });
+}
