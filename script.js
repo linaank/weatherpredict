@@ -98,8 +98,6 @@ function requestGeolocation() {
         );
     });
 }
-searchCities('Мурманск').then(console.log)
-getWeather({ lat: 55.75, lon: 37.62 }).then(console.log)
 
 function describeWeather(code) {
     if (code === 0) return { icon: '☀️', text: 'Ясно' };
@@ -182,8 +180,6 @@ function renderCities() {
     addBtn.textContent = '+ Добавить город';
     els.cities.append(addBtn);
 }
-getWeather({ lat: 55.75, lon: 37.62 }).then(renderWeather)
-state.main = makePlace({ kind: 'geo', name: 'Москва', lat: 55.75, lon: 37.62 }); activeId = state.main.id; renderCities()
 
 async function loadActive() {
     const place = getPlace(activeId);
