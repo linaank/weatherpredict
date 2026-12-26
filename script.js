@@ -198,7 +198,7 @@ async function loadActive() {
 
     try {
         const data = cache[place.id] ?? (await getWeather(place));
-        if (myRequest !== requestCounter) return; 
+        if (myRequest !== requestCounter) return;
         cache[place.id] = data;
         renderWeather(data);
         setView('success');
@@ -209,6 +209,27 @@ async function loadActive() {
     } finally {
         if (myRequest === requestCounter) setRefreshing(false);
     }
+}
+function addCity(city) {
+    const place = makePlace({ kind: 'city', ...city });
+
+    if (getPlace(place.id)) return false;
+
+    if (state.main) state.cities.push(place);
+    else state.main = place;
+
+    saveState();
+    selectCity(place.id);
+    return true;
+}
+
+function removeCity(id) {
+    state.cities = state.cities.filter((place) => place.id !== id);
+    delete cache[id];
+    saveState();
+    if (activeId === id) activeId = state.main ? state.main.id : null;
+    renderCities();
+    loadActive();
 }
 
 function selectCity(id) {
@@ -221,3 +242,167 @@ function refresh() {
     cache = {};
     loadActive();
 }
+
+let suggestions = [];
+let selectedCity = null;
+let suggestTimer = null;
+let suggestToken = 0;
+
+function openModal() {
+    els.modal.showModal();
+    els.input.focus();
+}
+
+function closeModal() {
+    els.modal.close();
+}
+
+function showFieldError(message) {
+    els.fieldError.textContent = message;
+    els.fieldError.hidden = false;
+    els.field.classList.add('has-error');
+}
+
+function clearFieldError() {
+    els.fieldError.hidden = true;
+    els.field.classList.remove('has-error');
+}
+
+function hideSuggest() {
+    els.suggest.hidden = true;
+    els.suggest.innerHTML = '';
+    suggestions = [];
+}
+
+async function showSuggest(query) {
+    const token = ++suggestToken;
+    try {
+        const found = await searchCities(query);
+        if (token !== suggestToken) return;
+        suggestions = found;
+        els.suggest.innerHTML = '';
+        if (!found.length) {
+            els.suggest.hidden = true;
+            return;
+        }
+        found.forEach((city, index) => {
+            const li = document.createElement('li');
+            li.setAttribute('role', 'option');
+            li.dataset.index = index;
+            li.textContent = city.label;
+            els.suggest.append(li);
+        });
+        els.suggest.hidden = false;
+    } catch {
+        hideSuggest();
+    }
+}
+function onInput() {
+    selectedCity = null;
+    clearFieldError();
+    clearTimeout(suggestTimer);
+
+    const query = els.input.value.trim();
+    if (query.length < 2) {
+        hideSuggest();
+        return;
+    }
+    suggestTimer = setTimeout(() => showSuggest(query), 300);
+}
+
+function onSuggestClick(event) {
+    const item = event.target.closest('li');
+    if (!item) return;
+    selectedCity = suggestions[Number(item.dataset.index)];
+    els.input.value = selectedCity.label;
+    hideSuggest();
+}
+
+async function onSubmit(event) {
+    event.preventDefault();
+    const query = els.input.value.trim();
+
+    if (!query) {
+        showFieldError('Введите название города');
+        return;
+    }
+
+    els.submitBtn.disabled = true;
+    try {
+        const city = selectedCity ?? (await searchCities(query, 1))[0];
+        if (!city) {
+            showFieldError('Такого города не нашли. Проверьте написание');
+            return;
+        }
+        if (!addCity(city)) {
+            showFieldError('Этот город уже добавлен');
+            return;
+        }
+        closeModal();
+    } catch {
+        showFieldError('Не удалось проверить город. Проверьте соединение');
+    } finally {
+        els.submitBtn.disabled = false;
+    }
+}
+
+function resetModal() {
+    els.form.reset();
+    selectedCity = null;
+    clearFieldError();
+    hideSuggest();
+}
+function bindEvents() {
+    els.refreshBtn.addEventListener('click', refresh);
+    els.retryBtn.addEventListener('click', refresh);
+    els.cities.addEventListener('click', (event) => {
+        const removeBtn = event.target.closest('[data-remove]');
+        if (removeBtn) {
+            removeCity(removeBtn.dataset.remove);
+            return;
+        }
+        if (event.target.closest('#add-city-btn')) {
+            openModal();
+            return;
+        }
+        const chip = event.target.closest('.chip[data-id]');
+        if (chip && chip.dataset.id !== activeId) selectCity(chip.dataset.id);
+    });
+
+    document.addEventListener('click', (event) => {
+        if (event.target.closest('[data-open-modal]')) openModal();
+    });
+
+    els.input.addEventListener('input', onInput);
+    els.suggest.addEventListener('click', onSuggestClick);
+    els.form.addEventListener('submit', onSubmit);
+    els.cancelBtn.addEventListener('click', closeModal);
+    els.modal.addEventListener('close', resetModal);
+}
+
+async function init() {
+    bindEvents();
+
+    if (state.main) {
+        activeId = state.main.id;
+        renderCities();
+        loadActive();
+        return;
+    }
+
+    renderCities();
+    setView('loading');
+    try {
+        const { latitude, longitude } = await requestGeolocation();
+        state.main = makePlace({ kind: 'geo', name: 'Текущее местоположение', lat: latitude, lon: longitude });
+        saveState();
+        activeId = state.main.id;
+        renderCities();
+        loadActive();
+    } catch {
+        setView('empty');
+        openModal();
+    }
+}
+
+init();
